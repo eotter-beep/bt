@@ -1,0 +1,54 @@
+import customtkinter as ctk
+import subprocess
+
+# Initialize the app
+ctk.set_appearance_mode("System")
+ctk.set_default_color_theme("dark-blue")
+
+class TerminalApp(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("BeautifulTerminal")
+        self.geometry("600x400")
+        ctk.CTkButton(app, text="Fullscreen", command=fullscreen)
+        # Output text box
+        self.output_box = ctk.CTkTextbox(self, height=300)
+        self.output_box.pack(pady=10, padx=10, fill="both", expand=True)
+        self.output_box.configure(state="disabled")
+        
+        # Input entry
+        self.input_entry = ctk.CTkEntry(self, placeholder_text="Enter command...")
+        self.input_entry.pack(pady=5, padx=10, fill="x")
+        self.input_entry.bind("<Return>", self.run_command)
+        
+        # Run button
+        self.run_button = ctk.CTkButton(self, text="Run", command=self.run_command)
+        self.run_button.pack(pady=5)
+    
+    def run_command(self, event=None):
+        command = self.input_entry.get()
+        self.input_entry.delete(0, "end")
+        self.execute_command(command)
+    
+    def execute_command(self, command):
+        """Run the command and display output."""
+        self.output_box.configure(state="normal")
+        self.output_box.insert("end", f"> {command}\n")
+        
+        try:
+            # Run command and capture output
+            result = subprocess.run(command, shell=True, capture_output=True, text=True)
+            if result.stdout:
+                self.output_box.insert("end", result.stdout)
+            if result.stderr:
+                self.output_box.insert("end", result.stderr)
+        except Exception as e:
+            self.output_box.insert("end", f"Error: {e}\n")
+        
+        self.output_box.configure(state="disabled")
+        self.output_box.see("end")
+    def fullscreen():
+      app.attributes("-fullscreen", True)
+if __name__ == "__main__":
+    app = TerminalApp()
+    app.mainloop()
